@@ -1,5 +1,7 @@
 # URL shortener
 
+[![CI](https://github.com/kyryl-bogach/url-shortener/actions/workflows/ci.yml/badge.svg)](https://github.com/kyryl-bogach/url-shortener/actions/workflows/ci.yml)
+
 A small, self-hosted URL shortener. You choose the name, it redirects to any web page.
 It runs at [link.bogach.es](https://link.bogach.es). For example, [link.bogach.es/CV](https://link.bogach.es/CV) opens my CV.
 
@@ -86,11 +88,13 @@ npm run typecheck
 ## Deploy it
 
 The Compose file expects [nginx-proxy](https://github.com/nginx-proxy/nginx-proxy) with acme-companion on a Docker network named `nginx-proxy`.
-Set every value in `.env`, with `https` URLs, then run:
+Point the DNS records of both hostnames to the server. Set every value in `.env`, with `https` URLs, then run:
 
 ```bash
 docker compose up -d --build
 ```
+
+To update, run `git pull` and then the same command. The links stay in the `data` volume.
 
 ### Back up and restore
 
