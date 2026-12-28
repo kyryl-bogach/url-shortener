@@ -1,0 +1,33 @@
+# Runs behind nginx-proxy and acme-companion. It publishes no host port.
+name: url-shortener
+
+services:
+  app:
+    build: .
+    image: url-shortener:local
+    restart: unless-stopped
+    environment:
+      PUBLIC_URL: ${PUBLIC_URL:?set in .env}
+      ADMIN_URL: ${ADMIN_URL:?set in .env}
+      ADMIN_PASSWORD_HASH: ${ADMIN_PASSWORD_HASH:?set in .env}
+      VIRTUAL_HOST: ${VIRTUAL_HOST:?set in .env}
+      VIRTUAL_PORT: 3000
+      LETSENCRYPT_HOST: ${VIRTUAL_HOST}
+      LETSENCRYPT_EMAIL: ${LETSENCRYPT_EMAIL:-}
+    volumes:
+      - data:/data
+    networks:
+      - nginx-proxy
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
+    init: true
+
+volumes:
+  data:
+
+networks:
+  nginx-proxy:
+    external: true
