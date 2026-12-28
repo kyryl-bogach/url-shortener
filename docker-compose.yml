@@ -1,35 +1,33 @@
-version: "3"
+# Runs behind nginx-proxy and acme-companion. It publishes no host port.
+name: url-shortener
 
 services:
-  mongo:
-    image: mongo:3.6.22-xenial
-    restart: always
-    expose:
-      - "27017"
-    networks:
-      - mern-app
+  app:
+    build: .
+    image: url-shortener:local
+    restart: unless-stopped
+    environment:
+      PUBLIC_URL: ${PUBLIC_URL:?set in .env}
+      ADMIN_URL: ${ADMIN_URL:?set in .env}
+      ADMIN_PASSWORD_HASH: ${ADMIN_PASSWORD_HASH:?set in .env}
+      VIRTUAL_HOST: ${VIRTUAL_HOST:?set in .env}
+      VIRTUAL_PORT: 3000
+      LETSENCRYPT_HOST: ${VIRTUAL_HOST}
+      LETSENCRYPT_EMAIL: ${LETSENCRYPT_EMAIL:-}
     volumes:
-      - ./docker/mongo/data/db:/data/db
-
-  api-server:
-    image: api-server
-    restart: always
-    expose:
-      - "5000"
+      - data:/data
     networks:
-      - mern-app
-    depends_on:
-      - mongo
+      - nginx-proxy
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
+    init: true
 
-  react-app:
-    image: react-app
-    restart: always
-    stdin_open: true
-    expose:
-      - "3000"
-    networks:
-      - mern-app
+volumes:
+  data:
 
 networks:
-  mern-app:
-    driver: bridge
+  nginx-proxy:
+    external: true
